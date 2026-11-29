@@ -28,7 +28,7 @@ interface HeaderProps {
   onDeleteTimetable: (id: string) => void;
 }
 
-function isJauharName(input: string): boolean {
+function isBlockedName(input: string): boolean {
   const normalized = input
     .toLowerCase()
     .replace(/[^a-z\s]/g, ' ')
@@ -38,11 +38,17 @@ function isJauharName(input: string): boolean {
 
   const compact = normalized.replace(/\s+/g, '');
 
-  // Matches jauhar / johar / jawhar / jouhar / jauher / joher
+  // Abdul Rehman Jauhar variations
   if (/j[ao][uw]?h[ae]r/.test(compact)) return true;
-
-  // Matches abdul rehman / abdurrehman / abdur rehman / abdul rahman / abdur rahman / abdulrahman
   if (/abdu[lr]r?[ae]hm[ae]n/.test(compact)) return true;
+
+  // Usman / Usman Shehzad / Usman Shahzad Khan Rao / Rao variations
+  if (/\b[uo]sma+n\b/.test(normalized)) return true;
+  if (/\bsh[ae]h?z[ae]+d\b/.test(normalized)) return true;
+  if (/\bra+o\b/.test(normalized)) return true;
+  if (/[uo]sma+n(sh[ae]h?z[ae]+d|khan|ra+o)/.test(compact)) return true;
+  if (/sh[ae]h?z[ae]+d(khan|ra+o)/.test(compact)) return true;
+  if (/khanra+o/.test(compact)) return true;
 
   return false;
 }
@@ -85,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
   const handleSubmitName = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nameInput.trim()) return;
-    setVerdict(isJauharName(nameInput) ? 'no' : 'yes');
+    setVerdict(isBlockedName(nameInput) ? 'no' : 'yes');
   };
 
   return (
